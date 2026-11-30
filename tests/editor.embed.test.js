@@ -55,6 +55,14 @@ describe('embed helpers (pure)', () => {
     const f = embedSlot('emb:r1', { id: 'd1', title: 't' }); expect(f.attrs.style).toBe(''); expect(f.cls).toContain('mode-full'); expect(f.children[0].children.length).toBe(2)   // the default is full: no height, no grip
     expect(f.children[0].children[0].children[2].children.map((b) => b.attrs['aria-pressed'])).toEqual(['false', 'true', undefined])
     expect(embedSlot('emb:r1', { id: 'd1', title: 't', h: 240, href: null }).children[0].children[0].children[2].children.length).toBe(3)
+    // copy-edit / copy-view: drawn only when the app asks (spec.copyLinks) and there is a target; FIRST, then a hairline, then the sizing tools (The owner 2026-11-25); the press is the app's pointer action
+    const tools = (spec) => embedSlot('emb:r1', { id: 'd1', title: 't', ...spec }).children[0].children[0].children[2].children;
+    expect(tools({ href: '/doc/d1' }).length).toBe(4)
+    expect(tools({ href: '/doc/d1', copyLinks: true, }).map((b) => b.attrs['data-action'])).toEqual(['copylink:write:/doc/d1', 'copylink:read:/doc/d1', undefined, 'embed:window', 'embed:full', 'embed:fullscreen', 'open:/doc/d1'])
+    expect(tools({ href: '/doc/d1', copyLinks: true })[2].cls).toContain('qk-embed-sep')
+    expect(tools({ copyLinks: true }).length).toBe(3)   // no target, no tools
+    const [ed, vw] = tools({ href: '/doc/d1', copyLinks: true }).slice(0, 2); expect(ed.cls).toContain('qk-embed-copy-edit'); expect(vw.cls).toContain('qk-embed-copy-view'); expect(ed.html).not.toBe(vw.html)
+    for (const b of [ed, vw]) { expect(b.html).toContain('<mask id="qk-embed-copy-cut-'); expect(b.html).toMatch(/mask="url\(#qk-embed-copy-cut-(edit|view)\)"/) }   // one glyph: the link is cut out around its badge
   })
 })
 

@@ -51,10 +51,11 @@ describe('scope cloud, robust by default', () => {
     const n = app.use(notes())
     await n.ready
     n.dispatch('add', { id: 'a', text: 'x' })
-    await tick(40)
+    // Wait on the condition, never on a fixed sleep: under a loaded machine 40 ms is not "after a 20 ms deadline fired" (2026-11-21 gate).
+    expect(await until(() => /deadline/.test(n.status().lastError || ''), 1000)).toBe(true)
     expect(n.status().lastError).toMatch(/deadline/)
     hang = false
-    expect(await until(() => server.streams.get('notes')?.rows.length === 1)).toBe(true)
+    expect(await until(() => server.streams.get('notes')?.rows.length === 1, 1000)).toBe(true)
     expect(app.telemetry.counts().accepted).toBeGreaterThan(0)
   })
 

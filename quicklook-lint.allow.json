@@ -2,6 +2,7 @@
  "version": 1,
  "rules": {
   "durable-write-outside-outbox": {
+   "apps/ultrasound-sim-born-2d-web/lib/shrimp.js": 1,
    "lib/live.js": 1,
    "lib/stream-worker.js": 1,
    "harness/check-live.mjs": 1

@@ -15,3 +15,5 @@
 .qk-embed-head:hover .qk-embed-collapse, .qk-embed-head:has(.qk-embed-btn:focus-visible) .qk-embed-collapse, .qk-embed-head:has(.qk-embed-btn:active) .qk-embed-collapse { opacity: .7; }
 .qk-embed-collapse:hover { opacity: 1 !important; }
 @media (hover: none) { .qk-embed-btns { opacity: .7; } .qk-embed-collapse { opacity: .6 !important; } }
+/* the hairline between the copy-link tools and the sizing tools: thin, shorter than the row, in the tools' own colour */
+.qk-embed-sep { flex: none; align-self: center; width: 1px; height: 11px; margin: 0 4px; background: currentColor; opacity: .3; }

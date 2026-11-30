@@ -1,0 +1,42 @@
+/* Files in a document (kit lib/editor/filesdom.js; PANGEA3-DESIGN §15 "Files: paste, drop and pick"; the owner 2026-11-21 16:51 PST: "make it fit the vibe .
+   chips and such"). The app's tokens: --ink --ink-dim --ink-faint --line --bg-raised --accent --mono --sans; the embed's --embed-pl / --embed-pr outset so a
+   file sits where the page's own text sits. The file's chip row is the page's small pill grown to fit a name: 1.5px line, 4px radius, a raised background, the
+   kind in mono. */
+.qk-file { box-sizing: border-box; position: relative; padding: 5px var(--embed-pr, 12px) 7px var(--embed-pl, 22px); color: var(--ink); font: 12px/1.4 var(--mono); }
+.qk-embed.mode-window .qk-file { height: 100%; overflow: auto; overscroll-behavior: contain; }
+.qk-file[data-state="pending"] .qk-file-media, .qk-file[data-state="pending"] .qk-file-page { opacity: .6; }
+.qk-file-media { display: block; max-width: 100%; height: auto; border-radius: 3px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.qk-file-video .qk-file-media { width: 100%; aspect-ratio: auto 16 / 9; max-height: 75vh; background: #000; }
+.qk-embed.mode-window .qk-file-image, .qk-embed.mode-window .qk-file-video { padding-top: 3px; padding-bottom: 3px; overflow: hidden; }
+.qk-embed.mode-window .qk-file-image .qk-file-media, .qk-embed.mode-window .qk-file-video .qk-file-media { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.qk-file-card { display: flex; align-items: center; gap: .55em; box-sizing: border-box; max-width: 100%; min-height: 1.9em; padding: 0 0 0 .55em; border: 1.5px solid var(--line); border-radius: 4px;
+  background: var(--bg-raised); color: var(--ink); font: 13px/1.2 var(--sans); }
+.qk-file-tag { flex: none; padding: 2px 5px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 3px; color: var(--accent); font: 600 10px/1 var(--mono); letter-spacing: .07em; }
+.qk-file-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qk-file-size { flex: none; color: var(--ink-faint); font: 11px/1 var(--mono); letter-spacing: .02em; }
+.qk-file-btns { flex: none; display: flex; align-self: stretch; margin-left: .15em; border-left: 1.5px solid var(--line); }
+.qk-file-btn { display: grid; place-items: center; width: 28px; color: var(--ink-faint); cursor: pointer; text-decoration: none; }
+.qk-file-btn + .qk-file-btn { border-left: 1px solid var(--line); }
+.qk-file-btn:hover { color: var(--accent); }
+.qk-file-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.qk-file-audio { display: block; width: 100%; margin-top: 8px; height: 34px; }
+.qk-file-pages { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.qk-file-page { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 2px; box-shadow: 0 1px 4px rgb(0 0 0 / .1); }
+.qk-file-preview { display: flex; gap: 12px; align-items: flex-start; margin-top: 8px; }
+.qk-file-thumb { flex: none; max-width: 200px; max-height: 250px; border: 1px solid var(--line); border-radius: 3px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .1); }
+.qk-file-lines { min-width: 0; flex: 1 1 auto; max-height: 15em; overflow: hidden; font: 13px/1.5 var(--sans); color: var(--ink-dim); -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+.qk-file-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qk-file-title { color: var(--ink); font-weight: 600; }
+.qk-file-grid { min-width: 0; border-collapse: collapse; font: 11px/1.35 var(--mono); color: var(--ink-dim); }
+.qk-file-grid th, .qk-file-grid td { max-width: 14em; padding: 2px 8px; border: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.qk-file-grid th { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); font-weight: 600; }
+.qk-file-text { margin: 8px 0 0; padding: 6px 10px; max-height: 14em; overflow: hidden; border: 1px solid var(--line); border-radius: 3px; background: color-mix(in srgb, var(--ink) 3%, transparent); color: var(--ink-dim); font: 11.5px/1.5 var(--mono); white-space: pre; }
+.qk-file-note { padding: 8px 2px 0; color: var(--ink-faint); font: 12px/1.45 var(--mono); }
+.qk-file-status { position: absolute; z-index: 1; top: 6px; right: 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-raised); color: var(--ink-dim); font: 11px/1.2 var(--mono); white-space: nowrap; pointer-events: none; }
+.qk-file[data-state="refused"] ~ .qk-file-status { color: var(--warn); border-color: var(--warn); }
+.qk-file-modal { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 16px 16px; }
+.qk-file-modal .qk-file-media { max-width: 96vw; max-height: 88vh; width: auto; height: auto; object-fit: contain; }
+.qk-file-modal .qk-file-video .qk-file-media, .qk-file-modal.qk-file-video .qk-file-media { width: min(96vw, 1400px); }
+.qk-file-modal .qk-file-card, .qk-file-modal .qk-file-pages, .qk-file-modal .qk-file-preview { width: min(100%, 900px); }
+/* a file being dragged over the page: the editor's scroller carries [data-qk-filedrop]; a dashed line inside the viewport, nothing in the editor's own DOM */
+[data-qk-filedrop] { outline: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -8px; }

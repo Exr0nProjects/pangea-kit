@@ -108,6 +108,29 @@ describe('which rows move, and where', () => {
   })
 })
 
+describe('block structure (gap, label, joins; the owner 2026-11-23 15:24-15:30 PST)', () => {
+  const bspec = { ...spec, gap: (zone, ord, b) => ({ zone, ord, body: '', kind: 'text', created_at: iso(b), updated_at: iso(b), deleted_at: null }), label: (fr) => { const m = new Map(); let run = null; for (const r of fr) { if (!r.body) { run = null; continue } run = run || r.id; if (r.blk !== run) m.set(r.id, { blk: run }) } return m }, joins: (tail, r, set) => !!tail.blk && (set?.blk ?? r.blk) === tail.blk }
+  const rs = () => [row('p1', 'past', 1, 'old', B - 9e9), row('a1', 'now', 1, 'a1', B - 9e6), row('a2', 'now', 2, 'a2', B - 9e6), row('x', 'now', 3, '', B - 9e6), row('b1', 'now', 4, 'b1', B - 9e6), row('br', 'now', 5, '', B - 9e6, { kind: 'break' }), row('c1', 'now', 6, 'c1', B - 9e6)]
+  it('one gap before the rolled rows and one per block edge in `from`; each moved row carries its block label; ids and stamps come from the boundary', () => {
+    const puts = rollPuts(mem(rs()).lines(), bspec, B, B + 1)
+    expect(puts.map((p) => p.id)).toEqual([`roll:${B}:0`, 'a1', 'a2', `roll:${B}:1`, 'b1', `roll:${B}:2`, 'c1'])
+    expect(puts.map((p) => p.set.ord)).toEqual([2, 3, 4, 5, 6, 7, 8])
+    expect(puts.find((p) => p.id === 'a2').set.blk).toBe('a1'); expect(puts.find((p) => p.id === 'b1').set.blk).toBe('b1')
+    expect(JSON.stringify(rollPuts(mem(rs()).lines(), bspec, B, B + 9999))).toBe(JSON.stringify(puts)) // two devices, two times: the same bytes
+    const doc = mem(rs()); doc.put(puts); expect(rollPuts(doc.lines(), bspec, B, B + 2)).toEqual([]) // idempotent
+  })
+  it('joins: no leading gap when the end of `to` has the label of the first moved row; a blank end of `to` gets none either', () => {
+    const j = [row('p1', 'past', 1, 'a0', B - 9e9, { blk: 'a1' }), ...rs().slice(1, 3)]
+    expect(rollPuts(mem(j).lines(), bspec, B, B + 1).map((p) => p.id)).toEqual(['a1', 'a2'])
+    const blankEnd = [row('p1', 'past', 1, '', B - 9e9), ...rs().slice(1, 3)]
+    expect(rollPuts(mem(blankEnd).lines(), bspec, B, B + 1).map((p) => p.id)).toEqual(['a1', 'a2'])
+  })
+  it('planted: a roll that ignores block edges in `from` (never cuts) is red', async () => {
+    const mod = await planted('lib/editor/rollover.js', 'else if (blank(r)) cut = true;', '')
+    expect(rollPuts(mem(rs()).lines(), bspec, B, B + 1).length).toBe(7); expect(mod.rollPuts(mem(rs()).lines(), bspec, B, B + 1).length).toBe(5)
+  })
+})
+
 describe('two replicas converge', () => {
   // a replica is rows by id; a "write" is a put merged per field in the order it arrives (what rows.js does by stamp: here the
   // roll's puts are the same bytes on both sides, so every arrival order gives one result)

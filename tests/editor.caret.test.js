@@ -152,3 +152,14 @@ describe('layout-dependent caret moves are kit actions, never the browser\'s (re
     expect(r.prevented).toBe(false); expect(r.acts).toEqual([])
   })
 })
+
+describe('a pointer action never scrolls the view to the caret (The owner 2026-11-25 13:42 PST: on mobile, checking a bullet "jumps my view to my old curor location")', () => {
+  const tapApp = { ...app, reduce: (state, a, ctx) => (a.type === 'pointer' ? { puts: [{ id: a.addr, set: { body: 'x' } }], sel: state.sel ? { a: { ...state.sel.a }, f: { ...state.sel.f } } : undefined, ...(a.ask ? { reveal: true } : {}) } : app.reduce(state, a, ctx)) }
+  it('a pointer action that writes and keeps the caret leaves state.reveal false; an app may still ask; a typed edit reveals', () => {
+    const s = E.initState(tapApp), doc = E.memoryLines(rows())
+    E.step(tapApp, doc, s, { type: 'select', sel: at('a', 2), id: '1', at: 1 }); s.reveal = false
+    E.step(tapApp, doc, s, { type: 'pointer', action: 'cycle', addr: 'c', id: '2', at: 2 }); expect(s.reveal).toBe(false)
+    E.step(tapApp, doc, s, { type: 'pointer', action: 'cycle', addr: 'c', ask: true, id: '3', at: 3 }); expect(s.reveal).toBe(true)
+    s.reveal = false; E.step(tapApp, doc, s, { type: 'input', inputType: 'insertText', text: 'z', sel: at('a', 2), id: '4', at: 4 }); expect(s.reveal).toBe(true)
+  })
+})
