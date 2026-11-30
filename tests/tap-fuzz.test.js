@@ -9,7 +9,7 @@ import { loadPlaywright } from '../lib/editor/browser-check.mjs'
 
 // One card with three buttons. `bug=1`: pointerdown marks a drag, pointerup schedules a rebuild of the card with setTimeout 0 (the
 // shop's band-aid against redrawing under a dragging finger). `bug=0`: the same rebuild, but buttons are patched in place (kept by key).
-const PAGE = (bug) => `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>t</title>
+const PAGE = (bug, press) => `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><title>t</title>
 <div id=card></div><p id=out>none</p>
 <script>
 const card = document.getElementById('card'), out = document.getElementById('out');
@@ -21,11 +21,12 @@ function paint() {
 paint();
 card.addEventListener('pointerdown', () => { dragging = true; }, true);
 addEventListener('pointerup', () => { if (!dragging) return; dragging = false; setTimeout(paint, 0); });
+${press ? "card.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); hits++; out.textContent = 'press ' + hits; });" : ''}
 </script>`
 
 let srv, origin, browser
 beforeAll(async () => {
-  srv = createServer((req, res) => { res.setHeader('content-type', 'text/html'); res.end(PAGE(req.url.includes('bug=1'))) })
+  srv = createServer((req, res) => { res.setHeader('content-type', 'text/html'); res.end(PAGE(req.url.includes('bug=1'), req.url.includes('press=1'))) })
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok))
   origin = `http://127.0.0.1:${srv.address().port}`
   browser = await (await loadPlaywright()).chromium.launch({ headless: true })
@@ -50,6 +51,10 @@ describe('tap-fuzz lost-tap oracle (real Chromium)', () => {
     expect(r.failures).toEqual([])
     expect(r.runs.map((x) => x.input)).toEqual(['mouse', 'touch'])
     for (const run of r.runs) { expect(run.clicks).toBeGreaterThanOrEqual(3); expect(run.lost).toBe(0) }
+  }, 60_000)
+  it('a control that takes the press (preventDefault on pointerdown, acting there) owes no click: not a lost tap', async () => {
+    const r = await fuzzUrl(`${origin}/?bug=1&press=1`, { browser, modes: ['mouse', 'touch'], random: 0 })
+    expect(r.failures).toEqual([])
   }, 60_000)
   it('touch mode refuses a context without touch instead of silently skipping every tap', async () => {
     const { clickFuzz } = await import('../lib/testing/tap-fuzz.mjs')
